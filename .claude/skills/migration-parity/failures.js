@@ -5,9 +5,9 @@ const path = require('node:path');
 const { createHash, randomUUID } = require('node:crypto');
 const { setTimeout: delay } = require('node:timers/promises');
 
-const local = path.join(__dirname, '.local');
-const runs = path.join(local, 'runs');
-const destination = path.join(local, 'failures', 'failures.json');
+const { local, output } = require('./paths');
+const runs = output('runs');
+const destination = output('failures', 'failures.json');
 const lock = path.join(path.dirname(destination), '.publish.lock');
 
 function publishedResults() {
@@ -19,7 +19,7 @@ function publishedResults() {
 }
 
 function failureScope(run, page) {
-  return JSON.stringify([run.configPath ?? path.join(local, 'config.json'), run.list, run.baseline, run.databaseMode,
+  return JSON.stringify([run.configPath ?? local('config.json'), run.list, run.baseline, run.databaseMode,
     run.profileScope ?? [], page.id, page.old, page.new]);
 }
 
@@ -35,7 +35,7 @@ function collect(results) {
     const run = JSON.parse(fs.readFileSync(file, 'utf8'));
     for (const result of run.pages) {
       const { page, status, incomplete, spec } = result;
-      const configPath = run.configPath ?? path.join(local, 'config.json');
+      const configPath = run.configPath ?? local('config.json');
       const scope = failureScope(run, page);
       const timestamp = result.completedAt ?? id.slice(0, 10) + 'T' +
         id.slice(11, 19).replaceAll('-', ':') + '.' + id.slice(20, 23) + 'Z';

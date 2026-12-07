@@ -5,12 +5,11 @@ const { randomUUID } = require('node:crypto');
 const path = require('node:path');
 const { parseArgs, isDeepStrictEqual } = require('node:util');
 
-const root = __dirname;
+const { suiteRoot: root, local, output } = require('./paths');
 const sides = { old_e1: 'old', new_e1: 'new' };
 const identifier = /^[a-z0-9][a-z0-9_-]*$/i;
 const readJSON = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
-const local = (...parts) => path.join(root, '.local', ...parts);
-const sharedLock = local('shared-write.lock');
+const sharedLock = output('shared-write.lock');
 const databaseModes = ['unknown', 'shared-operational', 'shared-isolated', 'separate-isolated'];
 
 function lockSharedWrites(dir) {
@@ -68,10 +67,10 @@ function selectPages(flags, limit, baseline, profileScope) {
   const list = flags.list ? fs.realpathSync(flags.list) : null;
   const pages = validatePages(list ? readJSON(list) : flags.page.map((entry) => JSON.parse(entry)));
   const history = new Map();
-  if (list && fs.existsSync(local('runs'))) {
-    const runs = fs.readdirSync(local('runs')).sort().reverse();
+  if (list && fs.existsSync(output('runs'))) {
+    const runs = fs.readdirSync(output('runs')).sort().reverse();
     for (const run of runs) {
-      const file = local('runs', run, 'results.json');
+      const file = output('runs', run, 'results.json');
       if (!fs.existsSync(file)) continue;
       const record = readJSON(file);
       if (record.list !== list || record.baseline !== baseline ||
@@ -295,10 +294,11 @@ async function main() {
     return;
   }
   const { chromium } = require('playwright');
-  fs.mkdirSync(local('runs'), { recursive: true });
-  const dir = fs.mkdtempSync(local('runs', new Date().toISOString().replace(/[:.]/g, '-') + '-'));
+  fs.mkdirSync(output('runs'), { recursive: true });
+  const startedAt = new Date().toISOString();
+  const dir = fs.mkdtempSync(output('runs', startedAt.replace(/[:.]/g, '-') + '-'));
   const record = {
-    list, configPath, baseline: config.baseline, databaseMode: config.databaseMode, profileScope, profiles: profileIds,
+    startedAt, list, configPath, baseline: config.baseline, databaseMode: config.databaseMode, profileScope, profiles: profileIds,
     replay: { video: Boolean(flags.video), html: Boolean(flags.html), allowWrite: Boolean(flags['allow-write']) },
     pages: [],
   };

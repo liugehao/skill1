@@ -47,7 +47,7 @@ npm run parity -- run --list .local/pages.json --limit 3
 npm run parity -- run --list .local/pages.json --id customer-search --video
 ```
 
-同一列表和测试基线下，批处理自动接着选择未尝试的页面。需要重新测试时传 `--id`。每次运行在 `.local/runs/<运行ID>/` 中保存日文 `テスト結果.md`、`results.json`、双方截图及可选录像。
+同一列表和测试基线下，批处理自动接着选择未尝试的页面。需要重新测试时传 `--id`。各输出路径以 `doc3` 为基准。每次运行在 `migration-output/runs/<运行ID>/` 中保存日文 `テスト結果.md`、`results.json`、双方截图及可选录像。中间结果和共享写入锁也保存在 `migration-output/`，该目录不纳入版本管理。
 
 当前执行环境如果限制 Chromium 启动，可以在能够访问目标系统且允许运行 Chromium 的本机环境执行这些命令。
 
@@ -77,10 +77,19 @@ npm run parity -- run --list .local/pages.json --id approval --profile submitter
 
 ## 失败页面的调查与修复
 
-测试后，未通过或未完成的页面集中记录到 `.claude/skills/migration-parity/.local/failures/failures.json`。清单包括页面、失败用例、基线、账号组合及测试证据的位置。报告和命令行显示的「未合格 ID」对应清单里的 `failureId`，同一测试范围重跑时编号保持稳定。相同范围复测通过后自动移出清单，历史测试报告继续保留。
+测试后，未通过或未完成的页面集中记录到 `migration-output/failures/failures.json`。清单包括页面、失败用例、基线、账号组合及测试证据的位置。报告和命令行显示的「未合格 ID」对应清单里的 `failureId`，同一测试范围重跑时编号保持稳定。相同范围复测通过后自动移出清单，历史测试报告继续保留。
 
-使用 `migration-repair 調査 <未合格ID1> <未合格ID2>` 或 `migration-repair 修正 <未合格ID1> <未合格ID2>`。只写 `migration-repair 調査` 或 `migration-repair 修正` 时处理调用时整份失败清单。页面名只匹配一条失败记录时也可直接指定页面。调查只对照旧、新源码与已有证据。修复先写调查报告，再改代码并调用测试技能回归指定页面，最后生成包含实际回归结果的修复报告。请在测试配置中填写两个系统的 `sourceDir`。日文调查和修复报告保存在 `.claude/skills/migration-repair/.local/reports/`。
+使用 `migration-repair 調査 <未合格ID1> <未合格ID2>` 或 `migration-repair 修正 <未合格ID1> <未合格ID2>`。只写 `migration-repair 調査` 或 `migration-repair 修正` 时处理调用时整份失败清单。页面名只匹配一条失败记录时也可直接指定页面。调查只对照旧、新源码与已有证据。修复先写调查报告，再改代码并调用测试技能回归指定页面，最后生成包含实际回归结果的修复报告。请在测试配置中填写两个系统的 `sourceDir`。日文调查和修复报告保存在 `migration-output/reports/`。
 
 并行测试时，各子代理使用 `--defer-failures` 保存独立的运行结果。全部结束后，主代理在测试技能目录运行 `node runner.js failures` 更新清单。汇总使用写入锁和原子替换。即使汇总中断，也能从各次运行结果重新生成清单。
 
 调查可以并行。修复先按根因和文件分组，独立组可并行，修改同一文件、变更同一部署环境或争用同一写入资源的任务顺序执行。Claude Code 的代理定义位于 `.claude/agents/`，参考 doc1、doc2 的角色分工。证据整理和现成测试执行用 Haiku，常规分析、编写用例和修复用 Sonnet，复杂根因交给 Opus。两个技能共用[阶段分配规则](.claude/skills/migration-parity/references/delegation.md)。没有子代理或模型选择能力时，当前会话仍可完成同一流程。
+
+## 固定报告格式
+
+[报告格式 v1](.claude/skills/migration-parity/references/report-format.md) 定义测试、调查和修复报告的日文标题、章节顺序、固定字段及判定用语。测试报告由运行器按该格式生成。调查和修复按各自模板填写，使用同一画面 ID 和未合格 ID，并链接原始测试、调查及回归证据。缺项填写「該当なし」「未確認」或「未実施」。
+
+
+## Git 管理范围
+
+项目根目录的 `.gitignore` 排除 `migration-output/`、`.claude/settings.local.json` 和 `.claude/` 下各级的 `.local/` 目录。测试输出、证据、个人配置和登录会话保存在这些位置。团队共用的技能、代理定义、示例、模板和执行脚本仍通过 Git 分发。
