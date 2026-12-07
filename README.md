@@ -22,7 +22,7 @@ cp -n examples/pages.json .local/pages.json
 | 登录方式 | 配置 |
 | --- | --- |
 | 已有登录会话 | 每边设置 `auth.mode: "state"`，`auth.path` 指向各自的 Playwright storageState JSON，建议放在 `.local/`。 |
-| 账号密码 | 将 `examples/login.js` 复制到 `playwright/login.js`，更新登录路径、定位器和成功标志。每边设置 `auth.mode: "script"` 和 `auth.path: "playwright/login.js"`。通过环境变量传入 `OLD_E1_USERNAME`、`OLD_E1_PASSWORD`、`NEW_E1_USERNAME`、`NEW_E1_PASSWORD`。 |
+| 账号密码 | 首次使用时，技能参考 `examples/login.js` 按实际登录页生成 `playwright/login.js`，已有可用脚本则直接复用。每边设置 `auth.mode: "script"` 和 `auth.path: "playwright/login.js"`。通过环境变量传入 `OLD_E1_USERNAME`、`OLD_E1_PASSWORD`、`NEW_E1_USERNAME`、`NEW_E1_PASSWORD`。 |
 | 无需登录 | 设置 `auth.mode: "none"`。 |
 
 如果使用账号密码登录，可以把真实值写在 `.local/.env`，测试启动时会自动读取。需要 Node.js 20.12 或以上。先从技能目录复制模板：
