@@ -1,0 +1,8 @@
+[
+  {
+    "id": "customer-search",
+    "title": "顧客検索",
+    "old": "customers/search",
+    "new": "customers/list"
+  }
+]

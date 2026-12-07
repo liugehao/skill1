@@ -1,0 +1,18 @@
+{
+  "baseline": "qa-fixture-v1",
+  "databaseMode": "shared-operational",
+  "locale": "ja-JP",
+  "timezoneId": "Asia/Tokyo",
+  "old_e1": {
+    "baseURL": "https://old-e1.example.invalid/",
+    "sourceDir": "",
+    "environment": "unknown",
+    "auth": { "mode": "state", "path": ".local/old_e1.auth.json" }
+  },
+  "new_e1": {
+    "baseURL": "https://new-e1.example.invalid/",
+    "sourceDir": "",
+    "environment": "unknown",
+    "auth": { "mode": "state", "path": ".local/new_e1.auth.json" }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "migration-parity",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": { "parity": "node runner.js" },
+  "devDependencies": { "playwright": "1.56.1" }
+}

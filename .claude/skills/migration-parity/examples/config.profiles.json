@@ -1,0 +1,55 @@
+{
+  "baseline": "qa-fixture-v1",
+  "databaseMode": "shared-operational",
+  "locale": "ja-JP",
+  "timezoneId": "Asia/Tokyo",
+  "old_e1": {
+    "baseURL": "https://old-e1.example.invalid/",
+    "sourceDir": "",
+    "environment": "unknown"
+  },
+  "new_e1": {
+    "baseURL": "https://new-e1.example.invalid/",
+    "sourceDir": "",
+    "environment": "unknown"
+  },
+  "profiles": {
+    "viewer": {
+      "title": "閲覧担当者",
+      "old_e1": {
+        "mode": "state",
+        "path": ".local/old_e1.viewer.auth.json"
+      },
+      "new_e1": {
+        "mode": "state",
+        "path": ".local/new_e1.viewer.auth.json"
+      }
+    },
+    "approver": {
+      "title": "承認担当者",
+      "old_e1": {
+        "mode": "script",
+        "path": "playwright/login.js",
+        "usernameEnv": "OLD_E1_APPROVER_USERNAME",
+        "passwordEnv": "OLD_E1_APPROVER_PASSWORD"
+      },
+      "new_e1": {
+        "mode": "script",
+        "path": "playwright/login.js",
+        "usernameEnv": "NEW_E1_APPROVER_USERNAME",
+        "passwordEnv": "NEW_E1_APPROVER_PASSWORD"
+      }
+    },
+    "submitter": {
+      "title": "申請担当者",
+      "old_e1": {
+        "mode": "state",
+        "path": ".local/old_e1.submitter.auth.json"
+      },
+      "new_e1": {
+        "mode": "state",
+        "path": ".local/new_e1.submitter.auth.json"
+      }
+    }
+  }
+}
