@@ -19,6 +19,8 @@ async function authenticate(browser, side, system, options, profileId) {
     const page = await context.newPage();
     await login({ page, system, profileId, baseURL: side.baseURL, username, password });
     return await context.storageState({ indexedDB: true });
+  } catch {
+    throw Error('自動ログインに失敗しました。ログイン画面とログインスクリプトを確認してください。');
   } finally {
     await context.close();
   }

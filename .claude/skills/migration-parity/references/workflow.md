@@ -21,7 +21,7 @@ cp -n examples/config.local.json .local/config.json
 | script | `auth.path` 指向登录脚本，如 `playwright/login.js` | 账号密码登录。凭据分别读取 `OLD_E1_USERNAME`、`OLD_E1_PASSWORD`、`NEW_E1_USERNAME`、`NEW_E1_PASSWORD` |
 | none | 只设置 `auth.mode` | 无需登录的目标页 |
 
-登录脚本在独立、无录像的上下文执行。根据实际界面改写登录步骤并等待登录成功。如果登录依赖 sessionStorage，在对应脚本和测试上下文之间显式恢复；storageState 默认不保存 sessionStorage。会话文件、实际配置、凭据和报告都属于本地测试资料，配置和会话文件优先置于 `.local/`。录像使用获准留存的测试数据，截图可给 `checkpoint(名称, [敏感字段定位器])` 指定遮挡位置。视频不会沿用截图遮挡。用例的检查值、异常和复现数据中避免保存密码、令牌或个人敏感信息。
+运行包含 `script` 登录的测试时，自动读取技能目录下的 `.local/.env`，已经在执行环境设置的变量优先。可从 `examples/auth.env.example` 复制模板。使用此文件需要 Node.js 20.12 以上。单账号使用默认变量名，多角色使用各自配置的 `usernameEnv`、`passwordEnv`；`state` 仍读取会话文件。登录脚本在独立、无录像的上下文执行。根据实际界面改写登录步骤并等待登录成功。如果登录依赖 sessionStorage，在对应脚本和测试上下文之间显式恢复；storageState 默认不保存 sessionStorage。会话文件、实际配置、凭据和报告都属于本地测试资料，配置和会话文件优先置于 `.local/`。录像使用获准留存的测试数据，截图可给 `checkpoint(名称, [敏感字段定位器])` 指定遮挡位置。视频不会沿用截图遮挡。用例的检查值、异常和复现数据中避免保存密码、令牌或个人敏感信息。
 
 ```sh
 node runner.js plan --list ./examples/pages.json --limit 3

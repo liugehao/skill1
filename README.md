@@ -25,6 +25,14 @@ cp -n examples/pages.json .local/pages.json
 | 账号密码 | 将 `examples/login.js` 复制到 `playwright/login.js`，更新登录路径、定位器和成功标志。每边设置 `auth.mode: "script"` 和 `auth.path: "playwright/login.js"`。通过环境变量传入 `OLD_E1_USERNAME`、`OLD_E1_PASSWORD`、`NEW_E1_USERNAME`、`NEW_E1_PASSWORD`。 |
 | 无需登录 | 设置 `auth.mode: "none"`。 |
 
+如果使用账号密码登录，可以把真实值写在 `.local/.env`，测试启动时会自动读取。需要 Node.js 20.12 或以上。先从技能目录复制模板：
+
+```sh
+cp -n examples/auth.env.example .local/.env
+```
+
+单账号配置使用 `OLD_E1_USERNAME`、`OLD_E1_PASSWORD`、`NEW_E1_USERNAME`、`NEW_E1_PASSWORD`。多角色配置使用各角色的 `usernameEnv`、`passwordEnv` 作为键名。请在 `.env` 中填写对应值，密码包含空格或 `#` 时使用引号。已由 Shell 或 CI 设置的同名变量优先。会话文件模式仍按 `auth.path` 读取 JSON。
+
 实际配置和会话资料留在 `.local/`。账号密码不要填进页面脚本。各系统的源码路径填好后，如果先读旧源码更高效，可以从旧路由、页面及校验规则起草用例，再以界面验证关键预期。
 
 ## 共用数据库怎么测

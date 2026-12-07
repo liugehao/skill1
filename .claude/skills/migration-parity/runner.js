@@ -275,6 +275,19 @@ async function executePage(browser, config, flags, dir, page, profileIds) {
   return result;
 }
 
+function loadCredentialFile() {
+  const file = local('.env');
+  if (typeof process.loadEnvFile !== 'function') {
+    if (fs.existsSync(file)) throw Error('.local/.env を使うには Node.js 20.12 以降が必要です。');
+    return;
+  }
+  try {
+    process.loadEnvFile(file);
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw Error('.local/.env を読み込めませんでした。ファイルの権限を確認してください。');
+  }
+}
+
 async function main() {
   if (process.argv.length === 3 && process.argv[2] === 'failures') {
     console.log(await refreshFailures());
@@ -293,6 +306,9 @@ async function main() {
     console.log(JSON.stringify({ profiles: profileIds, selected, history }, null, 2));
     return;
   }
+  const hasScriptLogin = profileIds.some((id) =>
+    Object.keys(sides).some((system) => config.accountProfiles[id][system].mode === 'script'));
+  if (hasScriptLogin) loadCredentialFile();
   const { chromium } = require('playwright');
   fs.mkdirSync(output('runs'), { recursive: true });
   const startedAt = new Date().toISOString();
